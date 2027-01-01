@@ -4,7 +4,13 @@
 
 Score any domain's public trust signals out of 12 in your GitHub workflow, and get a **CiteTrust Trust Score X/12** badge for your README.
 
-One line:
+One-line usage example (add this step to your workflow):
+
+```yaml
+- { uses: KUSHALPURIRI7/citetrust-trust-action@v1, with: { domain: example.com } }
+```
+
+Or in block style:
 
 ```yaml
 - uses: KUSHALPURIRI7/citetrust-trust-action@v1
