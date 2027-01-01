@@ -1,0 +1,44 @@
+name: "CiteTrust Trust Score"
+description: "Score a domain's public trust signals out of 12, write the breakdown to the job summary, and output a CiteTrust Trust Score badge. A self-serve public-signal check, not an audit or certification."
+author: "Kushal Puri"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  domain:
+    description: "Domain to scan, for example stripe.com"
+    required: true
+  fail-under:
+    description: "Fail the step if the score is below this value (0-12). 0 (default) never fails on score."
+    required: false
+    default: "0"
+  badge-style:
+    description: "Badge style: endpoint (live badge served from the CiteTrust badge site, updates on weekly rescans) or static (fixed shields.io badge with the score from this run)."
+    required: false
+    default: "static"
+outputs:
+  score:
+    description: "Trust score out of 12"
+    value: ${{ steps.scan.outputs.score }}
+  max:
+    description: "Maximum score (12)"
+    value: ${{ steps.scan.outputs.max }}
+  badge-markdown:
+    description: "Markdown for a 'CiteTrust Trust Score X/12' badge that links to the verification page"
+    value: ${{ steps.scan.outputs.badge-markdown }}
+  badge-html:
+    description: "HTML for the same badge"
+    value: ${{ steps.scan.outputs.badge-html }}
+  result-json:
+    description: "Full scan result as JSON"
+    value: ${{ steps.scan.outputs.result-json }}
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        CITETRUST_DOMAIN: ${{ inputs.domain }}
+        CITETRUST_FAIL_UNDER: ${{ inputs.fail-under }}
+        CITETRUST_BADGE_STYLE: ${{ inputs.badge-style }}
+      run: node "$GITHUB_ACTION_PATH/src/run.js"

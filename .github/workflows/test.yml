@@ -1,0 +1,70 @@
+name: Test CiteTrust Trust Score action
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan-stripe:
+    name: Scan stripe.com with the action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run CiteTrust Trust Score
+        id: trust
+        uses: ./
+        with:
+          domain: stripe.com
+      - name: Check outputs
+        env:
+          SCORE: ${{ steps.trust.outputs.score }}
+          MAX: ${{ steps.trust.outputs.max }}
+          BADGE: ${{ steps.trust.outputs.badge-markdown }}
+        run: |
+          echo "score=$SCORE max=$MAX"
+          echo "badge-markdown=$BADGE"
+          test "$MAX" = "12"
+          test "$SCORE" -ge 0 && test "$SCORE" -le 12
+          echo "$BADGE" | grep -q "CiteTrust Trust Score $SCORE/12"
+          echo "$BADGE" | grep -q "verify.html?domain=stripe.com"
+          grep -q "CiteTrust Trust Scanner: stripe.com" "$GITHUB_STEP_SUMMARY"
+
+  threshold:
+    name: fail-under behaves correctly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Passes when score is at least fail-under 1
+        id: pass
+        uses: ./
+        with:
+          domain: github.com
+          fail-under: "1"
+      - name: Fails when score is below fail-under 12
+        id: fail
+        continue-on-error: true
+        uses: ./
+        with:
+          domain: github.com
+          fail-under: "12"
+      - name: Assert
+        env:
+          OUTCOME: ${{ steps.fail.outcome }}
+          SCORE: ${{ steps.pass.outputs.score }}
+        run: |
+          echo "github.com score=$SCORE, fail-under 12 outcome=$OUTCOME"
+          if [ "$SCORE" -lt 12 ]; then test "$OUTCOME" = "failure"; fi
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --test test/*.test.js
