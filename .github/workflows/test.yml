@@ -58,6 +58,25 @@ jobs:
           echo "github.com score=$SCORE, fail-under 12 outcome=$OUTCOME"
           if [ "$SCORE" -lt 12 ]; then test "$OUTCOME" = "failure"; fi
 
+  trust-center-json:
+    name: Detect trust-center.json
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan site that publishes trust-center.json
+        id: published
+        uses: ./
+        with:
+          domain: kushalpuriri7.github.io
+      - name: Check trust-center.json output
+        env:
+          FOUND: ${{ steps.published.outputs.trust-center-json }}
+          MAX: ${{ steps.published.outputs.max }}
+        run: |
+          echo "trust-center-json=$FOUND max=$MAX"
+          test "$FOUND" = "true"
+          test "$MAX" = "12"
+
   unit:
     name: Unit tests
     runs-on: ubuntu-latest

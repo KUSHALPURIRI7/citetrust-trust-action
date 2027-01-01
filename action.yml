@@ -32,6 +32,9 @@ outputs:
   result-json:
     description: "Full scan result as JSON"
     value: ${{ steps.scan.outputs.result-json }}
+  trust-center-json:
+    description: "true if a valid /.well-known/trust-center.json file was found, otherwise false. Not part of the score."
+    value: ${{ steps.scan.outputs.trust-center-json }}
 runs:
   using: "composite"
   steps:

@@ -61,6 +61,7 @@ setOutput("max", String(max));
 setOutput("badge-markdown", md);
 setOutput("badge-html", html);
 setOutput("result-json", JSON.stringify(result));
+setOutput("trust-center-json", String(Boolean(result.trustCenterFile && result.trustCenterFile.found)));
 
 if (result.reachable) console.log("CiteTrust Trust Score for " + result.domain + ": " + score + "/" + max + " (" + grade(score) + ")");
 

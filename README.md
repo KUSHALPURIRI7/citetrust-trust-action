@@ -20,6 +20,8 @@ Or in block style:
 
 The score comes from the open-source [CiteTrust Trust Scanner](https://github.com/KUSHALPURIRI7/citetrust-trust-scanner). It reads only public pages (respecting robots.txt) and checks 12 signals: trust center or security page, SOC 2 claim, ISO/IEC 27001 claim, subprocessor list, DPA, GDPR mention, CCPA/CPRA mention, AI data-use disclosure, data retention, breach-notification commitment, security contact or vulnerability disclosure, and data residency.
 
+The job summary also shows whether `/.well-known/trust-center.json` ([open draft standard](https://kushalpuriri7.github.io/trust-center-json-spec/)) exists. This is a separate bonus check and does not change the score.
+
 > **Not an audit or certification.** The score is a self-serve, automated check of public web pages. It is not a SOC 2 attestation, an ISO certification, a security audit or a legal opinion.
 
 ## Example workflow
@@ -65,6 +67,7 @@ The action writes the full score breakdown, with evidence links and fixes for ea
 | `badge-markdown` | Markdown for a "CiteTrust Trust Score X/12" badge linking to the verification page |
 | `badge-html` | HTML for the same badge |
 | `result-json` | Full scan result as JSON |
+| `trust-center-json` | `true` if a valid `/.well-known/trust-center.json` file was found, otherwise `false` |
 
 ## Badge
 
