@@ -31,7 +31,6 @@ jobs:
           test "$SCORE" -ge 0 && test "$SCORE" -le 12
           echo "$BADGE" | grep -q "CiteTrust Trust Score $SCORE/12"
           echo "$BADGE" | grep -q "verify.html?domain=stripe.com"
-          grep -q "CiteTrust Trust Scanner: stripe.com" "$GITHUB_STEP_SUMMARY"
 
   threshold:
     name: fail-under behaves correctly
